@@ -3083,6 +3083,7 @@
       --modal-bg2:rgba(9,26,47,.98);
       --modal-line:rgba(112,168,255,.18);
       --modal-shadow:0 36px 96px rgba(0,0,0,.5);
+      --ui-flash-cycle:8.6s;
     }
     body{
       color:var(--text);
@@ -3178,6 +3179,8 @@
       background:linear-gradient(180deg, rgba(18,42,73,.96), rgba(11,28,48,.96));
       box-shadow:0 10px 26px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04);
       transition:background .22s ease, border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
     }
     button:hover{
       background:linear-gradient(180deg, rgba(22,51,88,.98), rgba(13,34,59,.98));
@@ -3373,13 +3376,60 @@
       background:rgba(1,8,18,.56);
       backdrop-filter:blur(12px);
     }
+    .modal-mask{
+      position:fixed;
+      inset:0;
+      z-index:200;
+      display:none;
+    }
     .drawer-head,
     .modal-head{
       background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
       border-bottom:1px solid rgba(112,168,255,.1);
     }
     .modal{
+      position:fixed;
+      left:50%;
+      top:var(--modal-center-top, 50vh);
+      transform:translate(-50%, -50%);
       box-shadow:var(--modal-shadow);
+    }
+    .tabbtn.active::before,
+    button::before,
+    .card::after,
+    .last-winner-card::before,
+    .streak-item::before,
+    .highlight-card::before,
+    .playerCard::before,
+    .confirmCard::before,
+    .modal::before,
+    .animate-pulse,
+    .animate-bounce,
+    .fxStatus::after,
+    .fxOrb,
+    .fxOrb.b,
+    .fxHalo{
+      animation-duration:var(--ui-flash-cycle) !important;
+      animation-delay:0s !important;
+    }
+    .tabbtn.active::before,
+    button::before,
+    .card::after,
+    .last-winner-card::before,
+    .streak-item::before,
+    .highlight-card::before,
+    .playerCard::before,
+    .confirmCard::before,
+    .animate-pulse,
+    .animate-bounce,
+    .fxStatus::after,
+    .fxOrb,
+    .fxOrb.b{
+      animation-timing-function:ease-in-out !important;
+    }
+    .card::before,
+    .card::after{
+      pointer-events:none;
     }
     .modal::before{
       background:linear-gradient(90deg, transparent, rgba(99,212,255,.42), rgba(79,140,255,.34), transparent);
@@ -3425,18 +3475,126 @@
         radial-gradient(circle at 50% 100%, rgba(21,71,118,.24), transparent 30%),
         linear-gradient(180deg, #020711 0%, #07121f 40%, #0a1726 72%, #0b1b2d 100%);
     }
-    .video-background{
-      opacity:.38;
-      filter:saturate(1.08) brightness(.39) contrast(1.04);
-    }
-    .video-background video{
-      opacity:1;
-      transform:scale(1.02);
-    }
+    body::before,
+    body::after,
+    .video-background,
     .video-overlay{
+      display:none !important;
+    }
+    .starfield{
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      overflow:hidden;
+      pointer-events:none;
       background:
-        linear-gradient(180deg, rgba(2,8,18,.18), rgba(3,11,23,.28)),
-        radial-gradient(circle at 50% 0%, rgba(74,139,255,.03), transparent 35%);
+        radial-gradient(circle at 50% 0%, rgba(86,146,255,.08), transparent 34%),
+        linear-gradient(180deg, rgba(1,5,12,.1), rgba(1,6,15,0));
+    }
+    .starfield-layer,
+    .starfield-nebula,
+    .starfield-vignette{
+      position:absolute;
+      inset:-8%;
+      pointer-events:none;
+    }
+    .starfield-layer{
+      opacity:.9;
+      background-repeat:repeat;
+      animation-timing-function:linear;
+      animation-iteration-count:infinite;
+    }
+    .starfield-layer-back{
+      background-image:
+        radial-gradient(circle at 8% 14%, rgba(255,255,255,.48) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 26% 64%, rgba(185,214,255,.38) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 48% 22%, rgba(255,255,255,.42) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 72% 38%, rgba(173,206,255,.34) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 88% 76%, rgba(255,255,255,.36) 0 1px, transparent 1.7px);
+      background-size:340px 340px;
+      opacity:.34;
+      animation:starfieldDriftBack 160s linear infinite;
+    }
+    .starfield-layer-mid{
+      background-image:
+        radial-gradient(circle at 14% 18%, rgba(255,255,255,.72) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 34% 74%, rgba(154,207,255,.56) 0 1.3px, transparent 2.1px),
+        radial-gradient(circle at 58% 28%, rgba(255,255,255,.66) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 78% 56%, rgba(255,225,165,.54) 0 1.35px, transparent 2.2px),
+        radial-gradient(circle at 92% 22%, rgba(192,223,255,.52) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 66% 88%, rgba(255,255,255,.62) 0 1.2px, transparent 2px);
+      background-size:260px 260px;
+      opacity:.52;
+      animation:starfieldDriftMid 120s linear infinite, starfieldTwinkle 8.5s ease-in-out infinite;
+    }
+    .starfield-layer-front{
+      background-image:
+        radial-gradient(circle at 12% 26%, rgba(255,255,255,.94) 0 1.8px, transparent 2.9px),
+        radial-gradient(circle at 28% 58%, rgba(167,214,255,.78) 0 1.7px, transparent 2.8px),
+        radial-gradient(circle at 44% 14%, rgba(255,255,255,.88) 0 1.9px, transparent 3px),
+        radial-gradient(circle at 63% 42%, rgba(255,229,175,.76) 0 1.7px, transparent 2.8px),
+        radial-gradient(circle at 80% 18%, rgba(192,224,255,.8) 0 1.75px, transparent 2.9px),
+        radial-gradient(circle at 86% 72%, rgba(255,255,255,.84) 0 1.8px, transparent 2.9px),
+        radial-gradient(circle at 54% 86%, rgba(168,221,255,.78) 0 1.75px, transparent 2.9px);
+      background-size:190px 190px;
+      opacity:.72;
+      filter:drop-shadow(0 0 6px rgba(125,180,255,.14));
+      animation:starfieldDriftFront 90s linear infinite, starfieldTwinkle 6.2s ease-in-out infinite;
+    }
+    .starfield-nebula{
+      background:
+        radial-gradient(circle at 16% 22%, rgba(53,111,201,.18), transparent 20%),
+        radial-gradient(circle at 76% 18%, rgba(72,138,221,.12), transparent 18%),
+        radial-gradient(circle at 62% 74%, rgba(25,92,170,.14), transparent 24%),
+        radial-gradient(circle at 28% 84%, rgba(217,179,106,.08), transparent 16%);
+      filter:blur(24px);
+      opacity:.9;
+      animation:starfieldNebula 24s ease-in-out infinite alternate;
+    }
+    .starfield-vignette{
+      inset:0;
+      background:
+        radial-gradient(circle at center, transparent 48%, rgba(2,7,17,.18) 70%, rgba(2,7,17,.42) 100%),
+        linear-gradient(180deg, rgba(2,7,17,.04), rgba(2,7,17,.22));
+    }
+    @keyframes starfieldDriftBack{
+      from{ transform:translate3d(0,0,0); }
+      to{ transform:translate3d(-80px, 60px, 0); }
+    }
+    @keyframes starfieldDriftMid{
+      from{ transform:translate3d(0,0,0); }
+      to{ transform:translate3d(-120px, 90px, 0); }
+    }
+    @keyframes starfieldDriftFront{
+      from{ transform:translate3d(0,0,0); }
+      to{ transform:translate3d(-150px, 110px, 0); }
+    }
+    @keyframes starfieldTwinkle{
+      0%,100%{ opacity:.58; }
+      50%{ opacity:.88; }
+    }
+    @keyframes starfieldNebula{
+      0%{ transform:translate3d(0,0,0) scale(1); opacity:.72; }
+      100%{ transform:translate3d(-18px, 10px, 0) scale(1.06); opacity:.92; }
+    }
+    .ios-tablet .starfield-layer,
+    .ios-tablet .starfield-nebula{
+      animation:none !important;
+      transform:none !important;
+    }
+    .ios-tablet .starfield-layer-back,
+    .ios-tablet .starfield-layer-mid,
+    .ios-tablet .starfield-layer-front{
+      opacity:.22;
+    }
+    .ios-tablet .starfield-nebula{
+      opacity:.46;
+      filter:blur(18px);
+    }
+    .ios-tablet .chartWrap .fxLayer,
+    .ios-tablet .chartWrap .fxHalo,
+    .ios-tablet .chartWrap .fxOrb{
+      display:none !important;
     }
     .topbar{
       background:linear-gradient(180deg, rgba(7,18,31,.9), rgba(7,18,31,.76));
@@ -3506,233 +3664,6 @@
       background:
         radial-gradient(circle at top left, rgba(217,179,106,.1), transparent 24%),
         linear-gradient(180deg, rgba(12,28,47,.96), rgba(8,21,37,.98));
-    }
-    .last-winner-card{
-      --winner-accent: rgba(86,160,255,.94);
-      --winner-accent-soft: rgba(86,160,255,.2);
-      position:relative;
-      overflow:hidden;
-      min-height:188px;
-      padding-right:148px;
-      isolation:isolate;
-    }
-    .last-winner-card[data-player="0"]{
-      --winner-accent: rgba(86,160,255,.94);
-      --winner-accent-soft: rgba(86,160,255,.18);
-    }
-    .last-winner-card[data-player="1"]{
-      --winner-accent: rgba(255,204,102,.94);
-      --winner-accent-soft: rgba(255,204,102,.18);
-    }
-    .last-winner-card[data-player="2"]{
-      --winner-accent: rgba(37,194,110,.94);
-      --winner-accent-soft: rgba(37,194,110,.18);
-    }
-    .last-winner-card[data-player="3"]{
-      --winner-accent: rgba(255,92,108,.94);
-      --winner-accent-soft: rgba(255,92,108,.16);
-    }
-    .last-winner-content{
-      position:relative;
-      z-index:2;
-      max-width:220px;
-    }
-    .winner-doodle-scene{
-      position:absolute;
-      inset:0;
-      overflow:hidden;
-      pointer-events:none;
-      z-index:1;
-    }
-    .winner-doodle-glow{
-      position:absolute;
-      right:-18px;
-      bottom:-26px;
-      width:196px;
-      height:196px;
-      border-radius:50%;
-      background:radial-gradient(circle, var(--winner-accent-soft), transparent 68%);
-      opacity:.6;
-      filter:blur(8px);
-    }
-    .winner-doodle-figure{
-      position:absolute;
-      right:14px;
-      bottom:12px;
-      width:122px;
-      height:150px;
-      opacity:.34;
-      transform-origin:50% 80%;
-      animation:winner-doodle-drift 6.8s ease-in-out infinite;
-    }
-    .winner-doodle-shadow{
-      position:absolute;
-      left:50%;
-      bottom:8px;
-      width:68px;
-      height:13px;
-      border-radius:999px;
-      transform:translateX(-50%);
-      background:radial-gradient(circle, rgba(2,6,12,.34), transparent 70%);
-      animation:winner-doodle-shadow 6.8s ease-in-out infinite;
-    }
-    .winner-doodle-head{
-      position:absolute;
-      left:50%;
-      top:0;
-      min-width:56px;
-      max-width:104px;
-      padding:6px 10px;
-      transform:translateX(-50%);
-      border:1px solid var(--winner-accent);
-      border-radius:999px;
-      background:rgba(6,18,33,.22);
-      color:#eef7ff;
-      font-size:11px;
-      font-weight:700;
-      line-height:1;
-      text-align:center;
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-      box-shadow:0 0 0 1px rgba(255,255,255,.04), 0 0 18px var(--winner-accent-soft);
-      backdrop-filter:blur(4px);
-    }
-    .winner-doodle-body,
-    .winner-doodle-arm,
-    .winner-doodle-leg{
-      position:absolute;
-      left:50%;
-      border-radius:999px;
-      background:linear-gradient(180deg, var(--winner-accent), rgba(255,255,255,.16));
-      box-shadow:0 0 10px var(--winner-accent-soft);
-    }
-    .winner-doodle-body{
-      top:40px;
-      width:4px;
-      height:48px;
-      transform:translateX(-50%);
-      animation:winner-doodle-bob 1.8s ease-in-out infinite;
-    }
-    .winner-doodle-arm{
-      top:52px;
-      width:40px;
-      height:3px;
-    }
-    .winner-doodle-arm-left{
-      transform-origin:2px 50%;
-      transform:translateX(-4px) rotate(28deg);
-      animation:winner-doodle-arm-left 1.35s ease-in-out infinite;
-    }
-    .winner-doodle-arm-right{
-      transform-origin:38px 50%;
-      transform:translateX(-36px) rotate(-28deg);
-      animation:winner-doodle-arm-right 1.35s ease-in-out infinite;
-    }
-    .winner-doodle-leg{
-      top:88px;
-      width:44px;
-      height:3px;
-    }
-    .winner-doodle-leg-left{
-      transform-origin:2px 50%;
-      transform:translateX(-4px) rotate(52deg);
-      animation:winner-doodle-leg-left 1.35s ease-in-out infinite;
-    }
-    .winner-doodle-leg-right{
-      transform-origin:42px 50%;
-      transform:translateX(-40px) rotate(-52deg);
-      animation:winner-doodle-leg-right 1.35s ease-in-out infinite;
-    }
-    @keyframes winner-doodle-drift{
-      0%,100%{ transform:translate3d(-10px, 4px, 0) rotate(-3deg); }
-      20%{ transform:translate3d(-2px, -4px, 0) rotate(2deg); }
-      40%{ transform:translate3d(10px, 0, 0) rotate(-1deg); }
-      60%{ transform:translate3d(4px, -8px, 0) rotate(3deg); }
-      80%{ transform:translate3d(14px, 3px, 0) rotate(-2deg); }
-    }
-    @keyframes winner-doodle-shadow{
-      0%,100%{ transform:translateX(-50%) scaleX(.92); opacity:.48; }
-      50%{ transform:translateX(-50%) scaleX(1.04); opacity:.28; }
-    }
-    @keyframes winner-doodle-bob{
-      0%,100%{ transform:translateX(-50%) scaleY(1); }
-      50%{ transform:translateX(-50%) scaleY(.94); }
-    }
-    @keyframes winner-doodle-arm-left{
-      0%,100%{ transform:translateX(-4px) rotate(26deg); }
-      25%{ transform:translateX(-4px) rotate(-18deg); }
-      50%{ transform:translateX(-4px) rotate(38deg); }
-      75%{ transform:translateX(-4px) rotate(-10deg); }
-    }
-    @keyframes winner-doodle-arm-right{
-      0%,100%{ transform:translateX(-36px) rotate(-26deg); }
-      25%{ transform:translateX(-36px) rotate(16deg); }
-      50%{ transform:translateX(-36px) rotate(-40deg); }
-      75%{ transform:translateX(-36px) rotate(8deg); }
-    }
-    @keyframes winner-doodle-leg-left{
-      0%,100%{ transform:translateX(-4px) rotate(52deg); }
-      50%{ transform:translateX(-4px) rotate(24deg); }
-    }
-    @keyframes winner-doodle-leg-right{
-      0%,100%{ transform:translateX(-40px) rotate(-52deg); }
-      50%{ transform:translateX(-40px) rotate(-22deg); }
-    }
-    @media (max-width:768px){
-      .last-winner-card{
-        min-height:164px;
-        padding-right:114px;
-      }
-      .last-winner-content{
-        max-width:calc(100% - 92px);
-      }
-      .winner-doodle-glow{
-        width:148px;
-        height:148px;
-        right:-18px;
-        bottom:-18px;
-      }
-      .winner-doodle-figure{
-        width:94px;
-        height:124px;
-        right:8px;
-        bottom:10px;
-        opacity:.28;
-      }
-      .winner-doodle-head{
-        min-width:46px;
-        max-width:82px;
-        padding:5px 8px;
-        font-size:10px;
-      }
-      .winner-doodle-body{
-        top:34px;
-        height:40px;
-      }
-      .winner-doodle-arm{
-        top:44px;
-        width:32px;
-      }
-      .winner-doodle-arm-left{
-        transform:translateX(-3px) rotate(28deg);
-      }
-      .winner-doodle-arm-right{
-        transform:translateX(-29px) rotate(-28deg);
-      }
-      .winner-doodle-leg{
-        top:74px;
-        width:34px;
-      }
-      .winner-doodle-leg-left{
-        transform:translateX(-3px) rotate(50deg);
-      }
-      .winner-doodle-leg-right{
-        transform:translateX(-31px) rotate(-50deg);
-      }
-      .winner-doodle-shadow{
-        width:52px;
-      }
     }
     .badge{
       gap:6px;
@@ -3917,6 +3848,7 @@
         0 16px 34px rgba(0,0,0,.24);
       cursor:pointer;
       transition:border-color .18s ease, background .18s ease, box-shadow .18s ease;
+      touch-action:pan-y;
     }
     .playerCard[data-player="0"],
     .confirmCard[data-player="0"],
@@ -4165,7 +4097,10 @@
       letter-spacing:0;
     }
     #tabEdit .playerCardChips .quickbar{
-      gap:10px;
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:12px;
+      align-items:stretch;
     }
     #tabEdit .playerCardChips .chip{
       display:flex;
@@ -4173,10 +4108,57 @@
       justify-content:center;
       text-align:center;
       line-height:1;
-      min-height:46px;
-      min-width:72px;
+      width:100%;
+      min-height:52px;
+      min-width:0;
       padding:0 16px;
-      font-weight:800;
+      font-weight:900;
+      letter-spacing:.03em;
+      border-radius:16px;
+      overflow:hidden;
+      transition:transform .16s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease, color .22s ease, filter .22s ease;
+    }
+    #tabEdit .playerCardChips .chip::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 48%);
+      opacity:.55;
+      pointer-events:none;
+    }
+    #tabEdit .playerCardChips .chip:hover{
+      transform:translateY(-1px);
+    }
+    #tabEdit .playerCardChips .chip.is-active{
+      color:#f8fbff;
+      border-color:var(--player-accent-border);
+      background:
+        radial-gradient(circle at 50% 12%, var(--player-accent-soft), transparent 58%),
+        linear-gradient(180deg, rgba(28,58,95,.98), rgba(11,28,49,.99));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.08),
+        0 0 0 1px rgba(255,255,255,.04),
+        0 12px 22px rgba(0,0,0,.26),
+        0 0 0 2px rgba(255,255,255,.04),
+        0 0 22px var(--player-accent-soft);
+      transform:translateY(-1px) scale(1.02);
+    }
+    #tabEdit .playerCardChips .chip.is-active::after{
+      content:"";
+      position:absolute;
+      left:12px;
+      right:12px;
+      bottom:7px;
+      height:3px;
+      border-radius:999px;
+      background:var(--player-accent);
+      box-shadow:0 0 12px var(--player-accent-soft);
+      opacity:.96;
+      pointer-events:none;
+    }
+    #tabEdit .playerCardChips .chip:active{
+      transform:scale(.97);
+      filter:brightness(1.05);
     }
     #tabEdit .row{
       align-items:center;
@@ -4210,12 +4192,25 @@
       #tabEdit .playerCardInput input::placeholder{
         font-size:14px;
       }
+      #tabEdit .playerCardChips .quickbar{
+        gap:10px;
+      }
       #tabEdit .playerCardChips .chip{
-        min-height:42px;
-        min-width:64px;
+        min-height:46px;
+        padding:0 12px;
       }
       #btnRequestSave{
         min-width:100%;
+      }
+    }
+    @media (min-width:769px) and (max-width:1100px){
+      #tabEdit .playerCardChips .quickbar{
+        gap:12px;
+      }
+      #tabEdit .playerCardChips .chip{
+        min-height:50px;
+        font-size:17px;
+        padding:0 12px;
       }
     }
     @media (max-width:900px){
@@ -4238,9 +4233,10 @@
       }
     }
     @media (max-width:768px){
-      .video-background{
-        opacity:.3;
-      }
+      .starfield-layer-back{ opacity:.26; }
+      .starfield-layer-mid{ opacity:.4; }
+      .starfield-layer-front{ opacity:.56; }
+      .starfield-nebula{ opacity:.64; filter:blur(20px); }
       .topbar{
         margin:0;
         border-radius:0 0 16px 16px;
@@ -4431,12 +4427,13 @@
 
 <body>
   <!-- 视频背景 -->
-  <div class="video-background">
-    <video autoplay muted loop playsinline>
-      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260308_114720_3dabeb9e-2c39-4907-b747-bc3544e2d5b7.mp4" type="video/mp4">
-    </video>
+  <div class="starfield" aria-hidden="true">
+    <div class="starfield-layer starfield-layer-back"></div>
+    <div class="starfield-layer starfield-layer-mid"></div>
+    <div class="starfield-layer starfield-layer-front"></div>
+    <div class="starfield-nebula"></div>
+    <div class="starfield-vignette"></div>
   </div>
-  <div class="video-overlay"></div>
 
 <div class="topbar">
   <div class="topbar-inner">
@@ -4565,7 +4562,7 @@
           <select id="playerCountReadOnly" disabled></select>
         </div>
 
-        <button class="btn-ghost" id="btnAutoFillWinner">自动让胜者 = 其余合计</button>
+        <button class="btn-ghost" id="btnAutoFillWinner" type="button">自动让胜者 = 其余合计</button>
       </div>
 
       <div class="sep"></div>
@@ -4581,7 +4578,7 @@
 
       <div class="sep"></div>
       <div class="row">
-        <button class="btn-ok" id="btnRequestSave">保存（先确认）</button>
+        <button class="btn-ok" id="btnRequestSave" type="button">保存（先确认）</button>
         <span class="muted"></span>
       </div>
     </div>
@@ -4678,7 +4675,7 @@
         <div class="bigTitle">确认保存本局？</div>
         <div class="modal-subtitle">请核对本局金额（系统已自动加/减号）</div>
       </div>
-      <button class="btn-ghost modal-close" id="btnCloseConfirm">关闭</button>
+      <button class="btn-ghost modal-close" id="btnCloseConfirm" type="button">关闭</button>
     </div>
     <div class="modal-body">
       <div class="muted" style="font-size:11px;">以下为本局最终金额（系统已自动加/减号）：</div>
@@ -4687,8 +4684,8 @@
       <div id="confirmSum" style="font-size:12px; text-align:center; padding:0; line-height:1.15; background:transparent; border-radius:0; font-weight:700;"></div>
       <div class="sep"></div>
       <div class="row">
-        <button class="btn-ok" id="btnConfirmSave" style="flex:1;">确认保存</button>
-        <button class="btn-ghost" id="btnCancelSave" style="flex:1;">取消</button>
+        <button class="btn-ok" id="btnConfirmSave" type="button" style="flex:1;">确认保存</button>
+        <button class="btn-ghost" id="btnCancelSave" type="button" style="flex:1;">取消</button>
       </div>
     </div>
   </div>
@@ -4841,6 +4838,11 @@
   let currentWinnerIndex = -1; // 当前选中的胜利者索引
   let editingRoundId = null; // 编辑模式：正在编辑的局 id（null=新增）
 
+  const IS_IOS_TABLET = /iPad/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if(IS_IOS_TABLET){
+    document.documentElement.classList.add("ios-tablet");
+  }
+
   function escapeHtml(str){
     return String(str).replace(/[&<>"']/g, s=>({
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -4849,6 +4851,100 @@
   function showSumMsg(type, text){
     sumMsg.className = "msg " + (type||"");
     sumMsg.textContent = text || "";
+  }
+  function bindPress(el, handler){
+    if(!el) return;
+    let lastRun = 0;
+    const isNativeButton = el.tagName === "BUTTON";
+    let touchStart = null;
+    const run = (e)=>{
+      const now = Date.now();
+      if(now - lastRun < 320) return;
+      lastRun = now;
+      handler(e);
+    };
+    el.addEventListener("click", run);
+    if(isNativeButton) return;
+    el.addEventListener("pointerup", (e)=>{
+      if(e.pointerType === "touch" || e.pointerType === "pen"){
+        e.preventDefault();
+        run(e);
+      }
+    });
+    el.addEventListener("touchstart", (e)=>{
+      const touch = e.changedTouches && e.changedTouches[0];
+      if(!touch) return;
+      touchStart = { x: touch.clientX, y: touch.clientY, moved: false };
+    }, { passive:true });
+    el.addEventListener("touchmove", (e)=>{
+      if(!touchStart) return;
+      const touch = e.changedTouches && e.changedTouches[0];
+      if(!touch) return;
+      if(Math.abs(touch.clientX - touchStart.x) > 12 || Math.abs(touch.clientY - touchStart.y) > 12){
+        touchStart.moved = true;
+      }
+    }, { passive:true });
+    el.addEventListener("touchend", (e)=>{
+      const moved = !!touchStart?.moved;
+      touchStart = null;
+      if(moved) return;
+      e.preventDefault();
+      run(e);
+    }, { passive:false });
+    el.addEventListener("touchcancel", ()=>{
+      touchStart = null;
+    }, { passive:true });
+  }
+  function bindTouchTap(el, handler){
+    if(!el) return;
+    let touchStart = null;
+    el.addEventListener("touchstart", (e)=>{
+      const touch = e.changedTouches && e.changedTouches[0];
+      if(!touch) return;
+      touchStart = { x: touch.clientX, y: touch.clientY, moved: false };
+    }, { passive:true });
+    el.addEventListener("touchmove", (e)=>{
+      if(!touchStart) return;
+      const touch = e.changedTouches && e.changedTouches[0];
+      if(!touch) return;
+      if(Math.abs(touch.clientX - touchStart.x) > 12 || Math.abs(touch.clientY - touchStart.y) > 12){
+        touchStart.moved = true;
+      }
+    }, { passive:true });
+    el.addEventListener("touchend", (e)=>{
+      const moved = !!touchStart?.moved;
+      touchStart = null;
+      if(moved) return;
+      handler(e);
+    }, { passive:false });
+    el.addEventListener("touchcancel", ()=>{
+      touchStart = null;
+    }, { passive:true });
+  }
+  function selectWinnerCard(cardEl){
+    if(!cardEl || !winnerBox || !winnerBox.contains(cardEl)) return;
+    winnerBox.querySelectorAll(".playerCard").forEach(el=>{
+      el.classList.remove("selected");
+      const header = el.querySelector(".playerCardHeader");
+      if(header){
+        const badge = header.querySelector(".playerCardWinnerBadge");
+        if(badge) badge.remove();
+      }
+    });
+
+    cardEl.classList.add("selected");
+    currentWinnerIndex = Number(cardEl.getAttribute("data-index"));
+
+    const header = cardEl.querySelector(".playerCardHeader");
+    if(header && !header.querySelector(".playerCardWinnerBadge")){
+      const badge = document.createElement("div");
+      badge.className = "playerCardWinnerBadge";
+      badge.textContent = "胜者";
+      header.appendChild(badge);
+    }
+
+    validateAndPreview(true);
+    updateWinnerLockUI();
   }
 
   function openTab(name){
@@ -4869,6 +4965,23 @@
       });
     }
   }
+  function openEditFromHome(){
+    openTab("edit");
+    const scrollToEditBottom = ()=>{
+      if(btnRequestSave && typeof btnRequestSave.scrollIntoView === "function"){
+        btnRequestSave.scrollIntoView({ behavior:"auto", block:"end" });
+        return;
+      }
+      const scrollBottom = Math.max(
+        document.documentElement.scrollHeight || 0,
+        document.body.scrollHeight || 0
+      );
+      window.scrollTo({ top: scrollBottom, behavior:"auto" });
+    };
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(scrollToEditBottom);
+    });
+  }
 
   // ---------- ✅ v3.6：iPad 关键修复：visualViewport 强制居中 ----------
   function updateViewportVars(){
@@ -4879,27 +4992,12 @@
     document.documentElement.style.setProperty("--modal-center-top", (topOffset + h/2) + "px");
   }
   function showModal(maskEl){
+    if(!maskEl) return;
     updateViewportVars();
-    if(maskEl.parentElement !== document.body){
-      document.body.appendChild(maskEl);
-    }
-    maskEl.style.position = "fixed";
-    maskEl.style.inset = "0";
-    maskEl.style.zIndex = "9999";
-    maskEl.style.display = "flex";
-    maskEl.style.alignItems = "center";
-    maskEl.style.justifyContent = "center";
-    maskEl.style.padding = "12px";
-    const modalEl = maskEl.querySelector(".modal");
-    if(modalEl){
-      modalEl.style.position = "relative";
-      modalEl.style.left = "auto";
-      modalEl.style.top = "auto";
-      modalEl.style.transform = "none";
-      modalEl.style.margin = "0 auto";
-    }
+    maskEl.style.display = "block";
   }
   function hideModal(maskEl){
+    if(!maskEl) return;
     maskEl.style.display = "none";
   }
   updateViewportVars();
@@ -5006,7 +5104,24 @@
     const inp = $("amtInp_"+i);
     const abs = Math.abs(Number(val||0));
     if(inp) inp.value = String(abs);
+    syncChipStateForPlayer(i);
     if(!silent) validateAndPreview(true);
+  }
+  function syncChipStateForPlayer(i){
+    const card = winnerBox?.querySelector(`.playerCard[data-index="${i}"]`);
+    if(!card) return;
+    const abs = getAbsValue(i);
+    card.querySelectorAll(".chip").forEach(chip=>{
+      const chipValue = Number(chip.getAttribute("data-v"));
+      const isActive = abs !== null && chipValue === abs && !chip.classList.contains("disabled");
+      chip.classList.toggle("is-active", isActive);
+      chip.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+  }
+  function syncAllChipStates(){
+    for(let i=0;i<state.playerCount;i++){
+      syncChipStateForPlayer(i);
+    }
   }
 
   // 自动计算胜利者：当非胜利者都填完 -> winner = sum(others)
@@ -5121,7 +5236,12 @@
 
   function requestSave(){
     const res = validateAndPreview(true);
-    if(!res.ok) return;
+    if(!res.ok){
+      if(sumMsg){
+        sumMsg.scrollIntoView({ behavior: IS_IOS_TABLET ? "auto" : "smooth", block: "nearest" });
+      }
+      return;
+    }
     pendingSigned = res.signed;
     pendingWinner = currentWinnerIndex;
     openConfirmModal(res.signed, res.sum);
@@ -5192,6 +5312,10 @@
 
         const cardEl = target.closest?.(".playerCard");
         if(!cardEl || !winnerBox.contains(cardEl)) return;
+        if(e.pointerType === "touch"){
+          winnerBox.__lastPointerType = "touch";
+          return;
+        }
 
         e.__handledByWinnerBox = true;
         e.preventDefault();
@@ -5246,6 +5370,10 @@
 
         const cardEl = target.closest?.(".playerCard");
         if(!cardEl || !winnerBox.contains(cardEl)) return;
+        if(e.pointerType === "touch"){
+          winnerBox.__lastPointerType = "touch";
+          return;
+        }
 
         e.__handledByWinnerBox = true;
         e.preventDefault();
@@ -5389,7 +5517,7 @@
   }
 
   // 🆕 连胜榜
-  function rebuildLastWinnerCard(){
+  function rebuildLastWinnerCard_doodleRemoved(){
     const box = $("lastWinnerBox");
     if(!state.rounds || state.rounds.length === 0) {
       box.innerHTML = `<div class="muted">还没有人赢过。</div>`;
@@ -5707,6 +5835,9 @@
       // 点击卡片选择胜利者（但点击输入框和快捷按钮时不触发）
       card.addEventListener("pointerdown", (e)=>{
         if(e.__handledByWinnerBox) return;
+        if(e.pointerType === "touch"){
+          return;
+        }
         // 如果点击的是输入框或快捷按钮，不触发选择
         if(e.target.tagName === "INPUT" || e.target.classList.contains("chip")){
           return;
@@ -5735,6 +5866,18 @@
         validateAndPreview(true);
         updateWinnerLockUI();
       });
+      card.addEventListener("click", (e)=>{
+        const target = e.target?.nodeType === 3 ? e.target.parentElement : e.target;
+        if(!(IS_IOS_TABLET || window.matchMedia("(hover: none), (pointer: coarse)").matches)) return;
+        if(target?.closest?.("input, .chip")) return;
+        selectWinnerCard(card);
+      });
+      bindTouchTap(card, (e)=>{
+        const target = e.target?.nodeType === 3 ? e.target.parentElement : e.target;
+        if(target?.closest?.("input, .chip")) return;
+        e.preventDefault();
+        selectWinnerCard(card);
+      });
       
       winnerBox.appendChild(card);
     }
@@ -5760,6 +5903,7 @@
           e.stopPropagation(); // 阻止冒泡到卡片点击事件
         });
         inp.addEventListener("input", ()=>{
+          syncChipStateForPlayer(i);
           validateAndPreview(true);
         });
       }
@@ -5782,6 +5926,7 @@
         card.querySelectorAll(".chip").forEach(ch=>{
           ch.classList.toggle("disabled", !!isWinner);
         });
+        syncChipStateForPlayer(i);
       }
     }
   }
@@ -5882,7 +6027,9 @@
       const inp = $("amtInp_"+i);
       if(inp) inp.value = "";
     }
+    syncAllChipStates();
     showSumMsg("warn","请选择胜利者并填写金额。");
+    updateWinnerLockUI();
   }
 
   function updateEditModeUI(){
@@ -5989,11 +6136,12 @@
 
   function ensureChartInstance(dom, type){
     if(!dom || !window.echarts) return null;
+    const renderer = IS_IOS_TABLET ? "svg" : "canvas";
     if(type === "line"){
-      if(!lineChartInstance) lineChartInstance = window.echarts.init(dom, null, { renderer:"canvas" });
+      if(!lineChartInstance) lineChartInstance = window.echarts.init(dom, null, { renderer });
       return lineChartInstance;
     }
-    if(!winBarChartInstance) winBarChartInstance = window.echarts.init(dom, null, { renderer:"canvas" });
+    if(!winBarChartInstance) winBarChartInstance = window.echarts.init(dom, null, { renderer });
     return winBarChartInstance;
   }
 
@@ -6008,6 +6156,7 @@
 
   function drawLineChart(){
     if(!lineChart) return;
+    const chartAnim = IS_IOS_TABLET ? 0 : 500;
     const { series } = computeCumulativeSeries();
     const n = state.playerCount;
     const m = (series[0]||[]).length;
@@ -6022,7 +6171,7 @@
     if(!chart) return;
     const rounds = Array.from({length:m}, (_, idx)=>`第 ${idx+1} 局`);
     chart.setOption({
-      animationDuration: 500,
+      animationDuration: chartAnim,
       animationEasing: "cubicOut",
       grid: { left: 24, right: 18, top: 18, bottom: 20, containLabel: true },
       tooltip: {
@@ -6091,6 +6240,7 @@
 
   function drawWinBarChart(){
     if(!winBarChart) return;
+    const chartAnim = IS_IOS_TABLET ? 0 : 500;
     const n = state.playerCount;
     const names = state.players.slice(0,n);
     const counts = computeWinCounts();
@@ -6101,7 +6251,7 @@
     const chart = ensureChartInstance(winBarChart, "bar");
     if(!chart) return;
     chart.setOption({
-      animationDuration: 500,
+      animationDuration: chartAnim,
       animationEasing: "cubicOut",
       grid: { left: 24, right: 18, top: 18, bottom: 20, containLabel: true },
       tooltip: {
@@ -6240,26 +6390,26 @@
   }
 
   // ---------- Bind Events ----------
-  tabHomeBtn.addEventListener("click", ()=>openTab("home"));
-  tabEditBtn.addEventListener("click", ()=>openTab("edit"));
-  tabSettingsBtn.addEventListener("click", ()=>openTab("settings"));
+  bindPress(tabHomeBtn, ()=>openTab("home"));
+  bindPress(tabEditBtn, ()=>openTab("edit"));
+  bindPress(tabSettingsBtn, ()=>openTab("settings"));
 
-  btnGoEditTop.addEventListener("click", ()=>openTab("edit"));
-  btnGoSettings.addEventListener("click", ()=>openTab("settings"));
-  btnRefresh.addEventListener("click", ()=>{
+  bindPress(btnGoEditTop, openEditFromHome);
+  bindPress(btnGoSettings, ()=>openTab("settings"));
+  bindPress(btnRefresh, ()=>{
     rebuildHome();
     drawLineChart();
     drawWinBarChart();
   });
 
-  btnOpenDetails.addEventListener("click", openDrawer);
-  btnCloseDetails.addEventListener("click", closeDrawer);
+  bindPress(btnOpenDetails, openDrawer);
+  bindPress(btnCloseDetails, closeDrawer);
   drawerMask.addEventListener("click", closeDrawer);
 
-  btnDeleteLast.addEventListener("click", deleteLast);
-  btnResetAll.addEventListener("click", resetAll);
+  bindPress(btnDeleteLast, deleteLast);
+  bindPress(btnResetAll, resetAll);
 
-  btnSaveSettings.addEventListener("click", saveSettings);
+  bindPress(btnSaveSettings, saveSettings);
   playerCountEl.addEventListener("change", ()=>{
     const n = Number(playerCountEl.value);
     const backup = JSON.parse(JSON.stringify(state));
